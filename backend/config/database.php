@@ -1,0 +1,31 @@
+<?php
+class Database {
+    private $host = "localhost";
+    private $db_name = "attractions_db";
+    private $username = "root";
+    private $password = "";  // Пустой пароль для XAMPP по умолчанию
+    public $conn;
+
+    public function getConnection() {
+        $this->conn = null;
+        try {
+            $this->conn = new PDO(
+                "mysql:host=" . $this->host . ";dbname=" . $this->db_name,
+                $this->username,
+                $this->password
+            );
+            $this->conn->exec("set names utf8");
+            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        } catch(PDOException $exception) {
+            error_log("Connection error: " . $exception->getMessage());
+            // Временно выводим ошибку для отладки
+            echo json_encode([
+                "success" => false,
+                "message" => "Database error: " . $exception->getMessage()
+            ]);
+            exit;
+        }
+        return $this->conn;
+    }
+}
+?>
